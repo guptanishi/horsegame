@@ -2,7 +2,8 @@ export interface Horse {
   id: number
   name: string
   color: string
-  condition: number // 1-20
+  colorName: string
+  condition: number // 1-100
 }
 
 export interface RaceRound {

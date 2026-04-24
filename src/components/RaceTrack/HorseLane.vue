@@ -1,64 +1,73 @@
 <template>
   <div class="lane">
-    <div class="lane-number">{{ laneNumber }}</div>
-    <div class="track">
-      <div ref="horseRef" class="horse" :style="{ color: horse.color }">🐴</div>
+    <div class="lane-num">{{ laneNumber }}</div>
+    <div class="lane-body">
+      <span ref="horseEl" class="horse-icon">🐎</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import type { Horse } from '@/types'
+import { ref, watch } from "vue";
+import type { Horse } from "@/types";
 
 const props = defineProps<{
-  horse: Horse
-  laneNumber: number
-  finishPosition: number | null // null = not started, 0-9 = position
-  duration: number // ms to finish
-  running: boolean
-}>()
+  horse: Horse;
+  laneNumber: number;
+  finishPosition: number | null;
+  duration: number;
+  running: boolean;
+}>();
 
-const horseRef = ref<HTMLElement>()
+const horseEl = ref<HTMLElement>();
 
 watch(
   () => props.running,
   (val) => {
-    if (val && horseRef.value) {
-      horseRef.value.style.transition = `left ${props.duration}ms linear`
-      horseRef.value.style.left = 'calc(100% - 40px)'
+    if (val && horseEl.value) {
+      horseEl.value.style.transition = `left ${props.duration}ms linear`;
+      horseEl.value.style.left = "calc(100% - 40px)";
     }
-  },
-)
+  }
+);
 </script>
 
 <style scoped>
 .lane {
   display: flex;
-  align-items: center;
-  height: 60px;
-  border-bottom: 1px dashed #ccc;
+  flex: 1;
+  align-items: stretch;
+  border-bottom: 1px dashed #bbb;
+  min-height: 0;
 }
-.lane-number {
-  width: 30px;
-  text-align: center;
-  font-weight: bold;
-  background: #4a7c59;
-  color: white;
-  height: 100%;
+
+.lane-num {
+  width: 32px;
+  min-width: 32px;
+  background: #3a3a3a;
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-weight: bold;
+  font-size: 13px;
+  flex-shrink: 0;
 }
-.track {
+
+.lane-body {
   flex: 1;
   position: relative;
-  height: 100%;
+  background: #fff;
 }
-.horse {
+
+.horse-icon {
   position: absolute;
-  left: 0;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 28px;
+  line-height: 1;
+  filter: brightness(0);
   transition: none;
 }
 </style>

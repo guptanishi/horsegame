@@ -6,7 +6,7 @@ export function useRaceEngine() {
 
   // Calculates finish time based on condition + randomness
   function calculateFinishTime(horse: Horse, distance: number): number {
-    const baseSpeed = horse.condition / 20 // 0–1
+    const baseSpeed = horse.condition / 100 // 0–1
     const randomFactor = 0.85 + Math.random() * 0.3 // 0.85–1.15
     return distance / (baseSpeed * randomFactor + 0.5)
   }
