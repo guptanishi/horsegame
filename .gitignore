@@ -38,5 +38,5 @@ __screenshots__/
 # Vite
 *.timestamp-*-*.mjs
 
-*storybook.log
-storybook-static
+test-results/
+playwright-report/
