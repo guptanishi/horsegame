@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { ref } from 'vue'
 import type { Horse } from '@/types'
 
 const HORSE_NAMES = [
@@ -47,23 +48,23 @@ const HORSE_COLORS = [
   { hex: '#ce93d8', name: 'Lavender' },
 ]
 
-export const useHorseStore = defineStore('horses', {
-  state: () => ({
-    horses: [] as Horse[],
-  }),
-  actions: {
-    generateHorses() {
-      this.horses = HORSE_NAMES.map((name, index) => ({
-        id: index + 1,
-        name,
-        color: HORSE_COLORS[index % HORSE_COLORS.length]?.hex ?? '#4a7c59',
-        colorName: HORSE_COLORS[index % HORSE_COLORS.length]?.name ?? 'Unknown',
-        condition: Math.floor(Math.random() * 100) + 1,
-      }))
-    },
-    selectRandomHorses(count = 10): Horse[] {
-      const shuffled = [...this.horses].sort(() => Math.random() - 0.5)
-      return shuffled.slice(0, count)
-    },
-  },
+export const useHorseStore = defineStore('horses', () => {
+  const horses = ref<Horse[]>([])
+
+  function generateHorses() {
+    horses.value = HORSE_NAMES.map((name, index) => ({
+      id: index + 1,
+      name,
+      color: HORSE_COLORS[index % HORSE_COLORS.length]?.hex ?? '#4a7c59',
+      colorName: HORSE_COLORS[index % HORSE_COLORS.length]?.name ?? 'Unknown',
+      condition: Math.floor(Math.random() * 100) + 1,
+    }))
+  }
+
+  function selectRandomHorses(count = 10): Horse[] {
+    const shuffled = [...horses.value].sort(() => Math.random() - 0.5)
+    return shuffled.slice(0, count)
+  }
+
+  return { horses, generateHorses, selectRandomHorses }
 })

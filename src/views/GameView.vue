@@ -95,6 +95,7 @@ function startRound() {
   if (pendingRound.value?.roundNumber !== round.roundNumber) {
     pendingRound.value = round
     pendingFinishOrder.value = getFinishOrder(round.horses, round.distance)
+    console.log('Finish order:', pendingFinishOrder.value)
   }
 
   raceStore.setStatus('running')
