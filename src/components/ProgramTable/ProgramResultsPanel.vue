@@ -45,9 +45,9 @@
                 </tr>
               </thead>
               <tbody>
-                <template v-if="getResult(round.roundNumber)">
+                <template v-if="resultsMap.get(round.roundNumber)">
                   <tr
-                    v-for="(horse, i) in getResult(round.roundNumber)!.results"
+                    v-for="(horse, i) in resultsMap.get(round.roundNumber)!.results"
                     :key="horse.id"
                   >
                     <td>{{ i + 1 }}</td>
@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { RaceRound } from '@/types'
 
 const props = defineProps<{
@@ -78,9 +79,7 @@ const props = defineProps<{
   schedule: RaceRound[]
 }>()
 
-function getResult(roundNumber: number) {
-  return props.results.find((round) => round.roundNumber === roundNumber) ?? null
-}
+const resultsMap = computed(() => new Map(props.results.map((r) => [r.roundNumber, r])))
 
 function roundLabel(n: number): string {
   const labels = ['1ST', '2ND', '3RD', '4TH', '5TH', '6TH']

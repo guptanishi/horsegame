@@ -28,11 +28,11 @@ export const useRaceStore = defineStore('race', () => {
   }
 
   function recordResult(round: RaceRound, finishOrder: number[]) {
-    const finished = {
+    const completedRound = {
       ...round,
       results: finishOrder.map((id) => round.horses.find((h) => h.id === id)!),
     }
-    results.value.push(finished)
+    results.value.push(completedRound)
   }
 
   function advanceRound() {

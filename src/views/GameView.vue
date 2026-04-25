@@ -12,7 +12,7 @@
         :current-round="currentRound"
         :finish-positions="finishPositions"
         :has-program="hasProgram"
-        :round-duration-ms="roundDurationMs"
+        :round-duration-ms="ROUND_DURATION_MS"
         :status="status"
       />
       <ProgramResultsPanel :has-program="hasProgram" :results="results" :schedule="schedule" />
@@ -21,109 +21,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import GameHeader from '@/components/GameHeader/GameHeader.vue'
 import HorseListPanel from '@/components/HorseList/HorseListPanel.vue'
 import ProgramResultsPanel from '@/components/ProgramTable/ProgramResultsPanel.vue'
 import RaceTrackPanel from '@/components/RaceTrack/RaceTrackPanel.vue'
-import { useRaceEngine } from '@/composables/useRaceEngine'
+import { useRaceControl, ROUND_DURATION_MS } from '@/composables/useRaceControl'
 import { useHorseStore } from '@/stores/horseStore'
 import { useRaceStore } from '@/stores/raceStore'
-import type { RaceRound } from '@/types'
-
-const roundDurationMs = 3000
 
 const horseStore = useHorseStore()
 const raceStore = useRaceStore()
-const { getFinishOrder } = useRaceEngine()
 
 const { horses } = storeToRefs(horseStore)
 const { schedule, results, status, currentRound } = storeToRefs(raceStore)
 
-const roundTimerId = ref<number | null>(null)
-const pendingRound = ref<RaceRound | null>(null)
-const pendingFinishOrder = ref<number[]>([])
+const { finishPositions, handleGenerate, handleStartPause, cleanup } = useRaceControl()
 
 const hasProgram = computed(() => schedule.value.length > 0)
-const finishPositions = computed<Record<number, number>>(() =>
-  pendingFinishOrder.value.reduce<Record<number, number>>((acc, id, i) => {
-    acc[id] = i + 1
-    return acc
-  }, {}),
-)
-
-function clearRoundTimer() {
-  if (roundTimerId.value !== null) {
-    window.clearTimeout(roundTimerId.value)
-    roundTimerId.value = null
-  }
-}
-
-function resetPending() {
-  clearRoundTimer()
-  pendingRound.value = null
-  pendingFinishOrder.value = []
-}
-
-function handleGenerate() {
-  resetPending()
-  horseStore.generateHorses()
-  raceStore.generateSchedule()
-}
-
-function handleStartPause() {
-  if (!hasProgram.value || status.value === 'finished') return
-
-  if (status.value === 'running') {
-    clearRoundTimer()
-    raceStore.setStatus('paused')
-    return
-  }
-
-  startRound()
-}
-
-function startRound() {
-  const round = currentRound.value
-  if (!round) {
-    raceStore.setStatus('finished')
-    return
-  }
-
-  if (pendingRound.value?.roundNumber !== round.roundNumber) {
-    pendingRound.value = round
-    pendingFinishOrder.value = getFinishOrder(round.horses, round.distance)
-    console.log('Finish order:', pendingFinishOrder.value)
-  }
-
-  raceStore.setStatus('running')
-  roundTimerId.value = window.setTimeout(() => {
-    finalizeRound()
-  }, roundDurationMs)
-}
-
-function finalizeRound() {
-  const round = pendingRound.value
-  if (!round) return
-
-  raceStore.recordResult(round, pendingFinishOrder.value)
-  raceStore.advanceRound()
-  resetPending()
-
-  if (raceStore.status !== 'finished') {
-    raceStore.setStatus('idle')
-  }
-}
 
 onMounted(() => {
-  if (!horses.value.length) {
-    horseStore.generateHorses()
-  }
+  if (!horses.value.length) horseStore.generateHorses()
 })
 
-onBeforeUnmount(() => clearRoundTimer())
+onBeforeUnmount(() => cleanup())
 </script>
 
 <style scoped>
