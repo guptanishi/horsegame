@@ -1,12 +1,18 @@
 <template>
-  <header class="top-bar">
-    <h1 class="app-title">Horse Racing</h1>
+  <header class="top-bar" data-testid="game-header">
+    <h1 class="app-title" data-testid="game-title">Horse Racing</h1>
     <div class="top-actions">
-      <button class="btn-action" :disabled="status === 'running'" @click="emit('generate')">
+      <button
+        class="btn-action"
+        data-testid="generate-program-button"
+        :disabled="status === 'running'"
+        @click="emit('generate')"
+      >
         GENERATE PROGRAM
       </button>
       <button
         class="btn-action"
+        data-testid="start-pause-button"
         :disabled="!hasProgram || status === 'finished'"
         @click="emit('start-pause')"
       >

@@ -1,11 +1,18 @@
 <template>
   <div class="right-section">
-    <div class="info-col">
+    <div class="info-col" data-testid="program-column">
       <div class="info-col-header">Program</div>
       <div class="info-col-body">
-        <div v-if="!hasProgram" class="no-data">Generate program to see schedule.</div>
+        <div v-if="!hasProgram" class="no-data" data-testid="program-empty-state">
+          Generate program to see schedule.
+        </div>
         <template v-else>
-          <div v-for="round in schedule" :key="`program-${round.roundNumber}`" class="round-block">
+          <div
+            v-for="round in schedule"
+            :key="`program-${round.roundNumber}`"
+            class="round-block"
+            data-testid="program-round"
+          >
             <div class="round-block-header">
               {{ roundLabel(round.roundNumber) }} Lap &bull; {{ round.distance }}m
             </div>
@@ -28,12 +35,17 @@
       </div>
     </div>
 
-    <div class="info-col">
+    <div class="info-col" data-testid="results-column">
       <div class="info-col-header">Results</div>
       <div class="info-col-body">
-        <div v-if="!hasProgram" class="no-data">No results yet.</div>
+        <div v-if="!hasProgram" class="no-data" data-testid="results-empty-state">No results yet.</div>
         <template v-else>
-          <div v-for="round in schedule" :key="`result-${round.roundNumber}`" class="round-block">
+          <div
+            v-for="round in schedule"
+            :key="`result-${round.roundNumber}`"
+            class="round-block"
+            data-testid="results-round"
+          >
             <div class="round-block-header">
               {{ roundLabel(round.roundNumber) }} Lap &bull; {{ round.distance }}m
             </div>
@@ -57,7 +69,7 @@
                 <template v-else>
                   <tr v-for="(_, i) in round.horses" :key="i">
                     <td>{{ i + 1 }}</td>
-                    <td class="pending-cell">&mdash;</td>
+                    <td class="pending-cell" data-testid="result-pending-cell">&mdash;</td>
                   </tr>
                 </template>
               </tbody>

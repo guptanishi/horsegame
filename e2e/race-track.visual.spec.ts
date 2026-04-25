@@ -18,12 +18,12 @@ test.beforeEach(async ({ page }) => {
 
 test('matches the running race track snapshot', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'GENERATE PROGRAM' }).click()
-  await page.getByRole('button', { name: 'START / PAUSE' }).click()
+  await page.getByTestId('generate-program-button').click()
+  await page.getByTestId('start-pause-button').click()
 
-  const raceTrack = page.locator('.race-area')
+  const raceTrack = page.getByTestId('race-track')
 
-  await expect(raceTrack).toContainText('1st Lap 1200m')
+  await expect(page.getByTestId('race-lap-label')).toHaveText('1st Lap 1200m')
   await expect(raceTrack).toHaveScreenshot('race-track-running.png', {
     animations: 'disabled',
     scale: 'css',

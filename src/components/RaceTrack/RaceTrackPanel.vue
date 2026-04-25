@@ -1,5 +1,5 @@
 <template>
-  <div class="race-area">
+  <div class="race-area" data-testid="race-track">
     <div class="track-container">
       <div class="lanes">
         <template v-if="currentRound">
@@ -23,11 +23,13 @@
       <div class="finish-line"></div>
     </div>
     <div class="track-footer">
-      <span class="lap-label" v-if="currentRound">
+      <span class="lap-label" data-testid="race-lap-label" v-if="currentRound">
         {{ getLapLabel(currentRound.roundNumber) }} Lap {{ currentRound.distance }}m
       </span>
-      <span class="lap-label" v-else-if="hasProgram && status === 'finished'">Race Finished</span>
-      <span class="lap-label" v-else>&mdash;</span>
+      <span class="lap-label" data-testid="race-lap-label" v-else-if="hasProgram && status === 'finished'">
+        Race Finished
+      </span>
+      <span class="lap-label" data-testid="race-lap-label" v-else>&mdash;</span>
       <span class="finish-word">FINISH</span>
     </div>
   </div>

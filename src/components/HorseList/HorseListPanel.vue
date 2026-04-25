@@ -1,8 +1,8 @@
 <template>
-  <div class="horse-list-panel">
+  <div class="horse-list-panel" data-testid="horse-list-panel">
     <div class="horse-list-header">Horse List (1-20)</div>
     <div class="horse-list-scroll">
-      <table class="horse-table">
+      <table class="horse-table" data-testid="horse-list-table">
         <thead>
           <tr>
             <th>Name</th>
@@ -11,13 +11,15 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="horse in horses" :key="horse.id">
+          <tr v-for="horse in horses" :key="horse.id" data-testid="horse-list-row">
             <td>{{ horse.name }}</td>
             <td>{{ horse.condition }}</td>
             <td>{{ horse.colorName }}</td>
           </tr>
           <tr v-if="!horses.length">
-            <td colspan="3" class="empty-cell">Click Generate Program</td>
+            <td colspan="3" class="empty-cell" data-testid="horse-list-empty-state">
+              Click Generate Program
+            </td>
           </tr>
         </tbody>
       </table>

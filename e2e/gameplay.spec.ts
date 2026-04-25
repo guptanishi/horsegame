@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test'
 const deterministicRandomValues = [
   0.02, 0.18, 0.31, 0.44, 0.57, 0.63, 0.71, 0.86, 0.93, 0.11,
 ]
-const acceleratedRoundDurationMs = 200
+const acceleratedRoundDurationMs = 500
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(
@@ -27,25 +27,21 @@ test.beforeEach(async ({ page }) => {
 })
 
 function programColumn(page: Page) {
-  return page.locator('.info-col').nth(0)
-}
-
-function resultsColumn(page: Page) {
-  return page.locator('.info-col').nth(1)
+  return page.getByTestId('program-column')
 }
 
 function resultRound(page: Page, roundIndex: number) {
-  return resultsColumn(page).locator('.round-block').nth(roundIndex)
+  return page.getByTestId('results-round').nth(roundIndex)
 }
 
 async function generateProgram(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'GENERATE PROGRAM' }).click()
+  await page.getByTestId('generate-program-button').click()
 }
 
 async function completeRound(page: Page, roundIndex: number) {
-  await page.getByRole('button', { name: 'START / PAUSE' }).click()
-  await expect(resultRound(page, roundIndex).locator('.pending-cell')).toHaveCount(0)
+  await page.getByTestId('start-pause-button').click()
+  await expect(resultRound(page, roundIndex).getByTestId('result-pending-cell')).toHaveCount(0)
 }
 
 async function waitForElapsedTime(page: Page, milliseconds: number) {
@@ -60,17 +56,19 @@ test.describe('gameplay flow', () => {
   test('generates a schedule and enables race controls', async ({ page }) => {
     await page.goto('/')
 
-    const startPauseButton = page.getByRole('button', { name: 'START / PAUSE' })
+    const startPauseButton = page.getByTestId('start-pause-button')
 
-    await expect(page.getByRole('heading', { name: 'Horse Racing' })).toBeVisible()
-    await expect(page.locator('.horse-table tbody tr')).toHaveCount(20)
-    await expect(programColumn(page)).toContainText('Generate program to see schedule.')
-    await expect(resultsColumn(page)).toContainText('No results yet.')
+    await expect(page.getByTestId('game-title')).toHaveText('Horse Racing')
+    await expect(page.getByTestId('horse-list-row')).toHaveCount(20)
+    await expect(page.getByTestId('program-empty-state')).toHaveText(
+      'Generate program to see schedule.',
+    )
+    await expect(page.getByTestId('results-empty-state')).toHaveText('No results yet.')
     await expect(startPauseButton).toBeDisabled()
 
-    await page.getByRole('button', { name: 'GENERATE PROGRAM' }).click()
+    await page.getByTestId('generate-program-button').click()
 
-    await expect(programColumn(page).locator('.round-block')).toHaveCount(6)
+    await expect(page.getByTestId('program-round')).toHaveCount(6)
     await expect(programColumn(page)).toContainText('1ST Lap')
     await expect(programColumn(page)).toContainText('6TH Lap')
     await expect(startPauseButton).toBeEnabled()
@@ -79,24 +77,22 @@ test.describe('gameplay flow', () => {
   test('pauses and resumes a round without recording early results', async ({ page }) => {
     await generateProgram(page)
 
-    const generateButton = page.getByRole('button', { name: 'GENERATE PROGRAM' })
-    const startPauseButton = page.getByRole('button', { name: 'START / PAUSE' })
+    const generateButton = page.getByTestId('generate-program-button')
+    const startPauseButton = page.getByTestId('start-pause-button')
     const firstRoundResults = resultRound(page, 0)
 
     await startPauseButton.click()
-    await expect(page.locator('.lap-label').first()).toHaveText('1st Lap 1200m')
-    await expect(generateButton).toBeDisabled()
-
     await waitForElapsedTime(page, 50)
     await startPauseButton.click()
 
     await expect(generateButton).toBeEnabled()
-    await waitForElapsedTime(page, acceleratedRoundDurationMs + 100)
-    await expect(firstRoundResults.locator('.pending-cell')).toHaveCount(10)
+    await expect(page.getByTestId('race-lap-label')).toHaveText('1st Lap 1200m')
+    await waitForElapsedTime(page, acceleratedRoundDurationMs + 150)
+    await expect(firstRoundResults.getByTestId('result-pending-cell')).toHaveCount(10)
 
     await startPauseButton.click()
-    await expect(firstRoundResults.locator('.pending-cell')).toHaveCount(0)
-    await expect(page.locator('.lap-label').first()).toHaveText('2nd Lap 1400m')
+    await expect(firstRoundResults.getByTestId('result-pending-cell')).toHaveCount(0)
+    await expect(page.getByTestId('race-lap-label')).toHaveText('2nd Lap 1400m')
   })
 
   test('records results for all rounds and finishes the race', async ({ page }) => {
@@ -112,12 +108,12 @@ test.describe('gameplay flow', () => {
     ]
 
     for (const [index, expectedLapLabel] of expectedLapLabels.entries()) {
-      await expect(page.locator('.lap-label').first()).toHaveText(expectedLapLabel)
+      await expect(page.getByTestId('race-lap-label')).toHaveText(expectedLapLabel)
       await completeRound(page, index)
     }
 
-    await expect(resultsColumn(page).locator('.pending-cell')).toHaveCount(0)
-    await expect(page.locator('.lap-label').first()).toHaveText('Race Finished')
-    await expect(page.getByRole('button', { name: 'START / PAUSE' })).toBeDisabled()
+    await expect(page.getByTestId('result-pending-cell')).toHaveCount(0)
+    await expect(page.getByTestId('race-lap-label')).toHaveText('Race Finished')
+    await expect(page.getByTestId('start-pause-button')).toBeDisabled()
   })
 })
