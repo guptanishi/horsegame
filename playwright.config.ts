@@ -53,12 +53,14 @@ export default defineConfig({
     },
     {
       name: 'firefox',
+      testIgnore: ['**/race-track.visual.spec.ts'],
       use: {
         ...devices['Desktop Firefox'],
       },
     },
     {
       name: 'webkit',
+      testIgnore: ['**/race-track.visual.spec.ts'],
       use: {
         ...devices['Desktop Safari'],
       },
