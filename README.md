@@ -1,73 +1,146 @@
-# horse-racing-game
+# Horse Racing Game
 
-This template should help get you started developing with Vue 3 in Vite.
+Interactive horse racing game built with **Vue 3**, **TypeScript**, and **Pinia**.
 
-## Recommended IDE Setup
+## Overview
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+The app lets you:
 
-## Recommended Browser Setup
+- generate a roster of horses
+- create a 6-round race program
+- start, pause, and resume each round
+- view live track progress and final results
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+The UI is split into focused feature components, while race orchestration stays in `GameView.vue`.
 
-## Type Support for `.vue` Imports in TS
+## Tech Stack
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+- Vue 3
+- TypeScript
+- Pinia
+- Vite
+- Vitest + Vue Test Utils
+- Playwright
 
-## Customize configuration
+## Project Structure
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+```text
+src/
+  components/
+    GameHeader/      top bar actions
+    HorseList/       horse roster panel
+    ProgramTable/    race program and results panels
+    RaceTrack/       track, lanes, and horse animation
+  composables/
+    useRaceEngine.ts   finish-order calculations
+    useRaceControl.ts  round lifecycle, pause/resume, results
+  stores/
+    horseStore.ts
+    raceStore.ts
+  views/
+    GameView.vue
+e2e/
+  gameplay.spec.ts             gameplay flow E2E tests
+  race-track.visual.spec.ts    chromium-only visual snapshot test
+```
 
-## Project Setup
+## Getting Started
+
+### Prerequisites
+
+- Node.js `^20.19.0 || >=22.12.0`
+- npm
+
+### Install
 
 ```sh
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+### Run locally
 
 ```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## Available Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check and create a production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run oxlint and ESLint |
+| `npm run test:unit` | Run Vitest unit tests |
+| `npm run test:e2e` | Run Playwright end-to-end tests |
+| `npm run format` | Format `src/` with Prettier |
+
+## Testing
+
+### Unit tests
+
+Vitest coverage lives under `src/**/__tests__` and covers:
+
+- extracted UI components
+- Pinia stores
+- race composables
+
+Run:
 
 ```sh
-npm run build
+npm run test:unit -- --run
 ```
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+### End-to-end tests
+
+Playwright runs against the real UI.
+
+- `e2e/gameplay.spec.ts` covers gameplay flows
+- `e2e/race-track.visual.spec.ts` covers a Chromium-only visual snapshot of the running track
+
+Install browsers the first time:
 
 ```sh
-npm run test:unit
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
 npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+Run all E2E tests:
 
 ```sh
-npm run lint
+npm run test:e2e
 ```
+
+Run only Chromium:
+
+```sh
+npm run test:e2e -- --project=chromium
+```
+
+Run gameplay tests only:
+
+```sh
+npx playwright test e2e/gameplay.spec.ts
+```
+
+Run the visual snapshot only:
+
+```sh
+npx playwright test e2e/race-track.visual.spec.ts --project=chromium
+```
+
+## CI
+
+GitHub Actions workflow: `.github/workflows/ci.yml`
+
+It runs on pull requests and checks:
+
+- lint
+- unit tests
+- production build
+- Playwright gameplay E2E
+
+## Notes
+
+- Playwright E2E selectors use `data-testid` hooks for stable targeting.
+- Visual snapshot baselines are Chromium-specific.
+- `CLAUDE.md` documents the AI-assisted workflow context for the repository.
